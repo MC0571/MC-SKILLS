@@ -7,7 +7,7 @@ from datetime import datetime
 
 
 def seconds(record):
-    if not record["started_at"] or not record["completed_at"]:
+    if not record.get("started_at") or not record.get("completed_at"):
         return None
     start, end = (
         datetime.fromisoformat(record[key].replace("Z", "+00:00"))
@@ -25,6 +25,7 @@ if not jobs:
 
 totals = {key: Counter() for key in ("workflow", "job", "step", "outcome")}
 missing = []
+missing_step_lists = []
 missing_steps = 0
 for job_id, job in jobs.items():
     duration = seconds(job)
@@ -36,7 +37,11 @@ for job_id, job in jobs.items():
     totals["workflow"][workflow] += duration
     totals["job"][name] += duration
     totals["outcome"][job["conclusion"]] += duration
-    for step in job["steps"]:
+    steps = job.get("steps")
+    if steps is None:
+        missing_step_lists.append(job_id)
+        continue
+    for step in steps:
         elapsed = seconds(step)
         if elapsed is None:
             missing_steps += 1
@@ -46,6 +51,7 @@ for job_id, job in jobs.items():
 print(json.dumps({
     "jobs": len(jobs),
     "excluded_job_ids": missing,
+    "timed_job_ids_without_steps_field": missing_step_lists,
     "steps_without_time_in_timed_jobs": missing_steps,
     "job_seconds": sum(totals["job"].values()),
     "seconds_by": {key: dict(values.most_common()) for key, values in totals.items()},
