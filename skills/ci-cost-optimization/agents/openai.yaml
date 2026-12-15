@@ -1,0 +1,4 @@
+interface:
+  display_name: "CI 成本优化"
+  short_description: "审计 CI 用量与回归耗时，在保留验收标准的前提下减少重复计算"
+  default_prompt: "使用 $ci-cost-optimization 分析当前项目的 CI 消耗，给出可验证的优化建议并说明如何保持验收标准。"
